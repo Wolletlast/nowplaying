@@ -3,152 +3,174 @@
 <head>
 <meta charset="utf-8">
 <title>NowPlaying</title>
+<script src="/theme.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
   html, body { width: 420px; height: 150px; background: transparent; overflow: hidden;
     font: 13px/1.2 "Segoe UI", system-ui, sans-serif; color: #fff; }
 
-  .card { position: relative; width: 420px; height: 150px; border-radius: 30px; overflow: hidden;
-    background: #14161c; -webkit-app-region: drag; transition: opacity .2s; }
-  .bg { position: absolute; inset: -40px; background: linear-gradient(135deg, #2c2244, #14161c);
-    background-size: cover; background-position: center;
-    filter: blur(30px) saturate(1.3) brightness(.62); }
-  .shade { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,.14), rgba(0,0,0,.4)); }
+  /* ---- общие правила оформления: обводка, зерно (матовость), стекло ---- */
+  .surf { position: relative; backdrop-filter: blur(var(--blur, 0px)); }
+  .surf.glass { backdrop-filter: blur(var(--blur, 0px)) saturate(var(--g-sat, 1.6)) brightness(1.04); }
+  .surf::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 5;
+    background-image: var(--grain); background-size: 120px; opacity: calc(var(--frost, 0) * .6); mix-blend-mode: soft-light; }
+  .surf::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 6;
+    box-shadow: inset 0 0 0 var(--lw, 0px) var(--line, transparent); }
+  .surf.glass::after {
+    box-shadow: inset 0 0 0 var(--lw, 0px) var(--line, transparent),
+      inset 0 1.5px 1px -.5px rgba(255,255,255,calc(var(--g-spec, .6) * .9)),
+      inset 0 -1.5px 1px -.5px rgba(255,255,255,calc(var(--g-spec, .6) * .32)),
+      inset 0 0 16px rgba(255,255,255,calc(var(--g-spec, .6) * .14));
+    background: linear-gradient(140deg, rgba(255,255,255,calc(var(--g-spec, .6) * .3)), rgba(255,255,255,0) 34%,
+      rgba(255,255,255,0) 68%, rgba(255,255,255,calc(var(--g-spec, .6) * .16))); }
+  .card.surf { backdrop-filter: none; }
+
+  .card { position: relative; width: 420px; height: 150px; border-radius: var(--r, 30px); overflow: hidden;
+    cursor: grab; transition: opacity .2s; }
+  .card.grabbing { cursor: grabbing; }
+  .glassbg { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+  .card.glass .glassbg { display: block; }
+  .cfill { position: absolute; inset: 0; background: var(--bg); }
+  .bg { position: absolute; inset: calc(var(--frost, .38) * -90px - 10px);
+    background: linear-gradient(135deg, #2c2244, #14161c); background-size: cover; background-position: center;
+    opacity: var(--a, 1); filter: blur(calc(var(--frost, .38) * 80px)) saturate(var(--sat, 1.3)) brightness(var(--bri, .62)); }
+  .card.nocap .bg { opacity: max(var(--a, 1), .75); }
+  .shade { position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(var(--c, 0,0,0), calc(var(--a, .4) * .35)), rgba(var(--c, 0,0,0), var(--a, .4))); }
   .content { position: absolute; inset: 0; display: flex; align-items: center; gap: 14px; padding: 0 18px 0 17px; }
 
   /* ---- виниловая пластинка: обложка на весь диск ---- */
-  .vinyl { position: relative; flex: none; width: 124px; height: 124px; border-radius: 50%;
-    box-shadow: 0 10px 22px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.12); }
+  .vinyl { position: relative; flex: none; width: calc(124px * var(--s, 1)); height: calc(124px * var(--s, 1)); border-radius: 50%;
+    opacity: var(--a, 1); box-shadow: 0 10px 22px rgba(0,0,0,.6), 0 0 0 var(--lw, 1px) var(--line, rgba(255,255,255,.12)); }
   .disc { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: #0b0b0d;
     animation: spin 5.5s linear infinite; animation-play-state: paused; }
   .vinyl.on .disc { animation-play-state: running; }
-  .cover { position: absolute; inset: 0; background: radial-gradient(circle at 40% 35%, #6c4bd6, #2a1d55) center / cover; }
+  .cover { display: flex; align-items: center; justify-content: center; font: 700 calc(30px * var(--s, 1))/1 'Segoe UI', system-ui, sans-serif; color: rgba(255,255,255,.88); position: absolute; inset: 0; background: radial-gradient(circle at 40% 35%, #6c4bd6, #2a1d55) center / cover; }
   .grooves { position: absolute; inset: 0; border-radius: 50%;
     background: repeating-radial-gradient(circle at center, rgba(0,0,0,0) 0 2px, rgba(0,0,0,.2) 2px 3px); }
   .vinyl.noart .disc { background: repeating-radial-gradient(circle at center, #0b0b0d 0 2px, #1a1a1f 2px 3px); }
   .vinyl.noart .cover { inset: 28%; border-radius: 50%; }
   .vinyl.noart .grooves { display: none; }
   .sheen { position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-    background: conic-gradient(from 20deg, rgba(255,255,255,0) 0deg, rgba(255,255,255,.22) 30deg, rgba(255,255,255,0) 70deg,
-      rgba(255,255,255,0) 180deg, rgba(255,255,255,.22) 210deg, rgba(255,255,255,0) 250deg); }
-  .spindle { position: absolute; inset: 42%; border-radius: 50%; background: #15161a;
-    box-shadow: 0 0 0 3px rgba(15,15,18,.85), 0 0 0 4px rgba(255,255,255,.2); }
-  .spindle::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: #d9d9de; }
+    background: conic-gradient(from 20deg, rgba(var(--c, 255,255,255), 0) 0deg, rgba(var(--c, 255,255,255), var(--a, .22)) 30deg, rgba(var(--c, 255,255,255), 0) 70deg,
+      rgba(var(--c, 255,255,255), 0) 180deg, rgba(var(--c, 255,255,255), var(--a, .22)) 210deg, rgba(var(--c, 255,255,255), 0) 250deg); }
+  .spindle { position: absolute; inset: calc(50% - 8% * var(--s, 1)); border-radius: 50%; background: var(--bg, #15161a);
+    box-shadow: 0 0 0 3px rgba(15,15,18,.85), 0 0 0 calc(3px + var(--lw, 1px)) var(--line, rgba(255,255,255,.2)); }
+  .spindle::after { content: ""; position: absolute; inset: 34%; border-radius: 50%; background: var(--fg, #d9d9de); }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ---- правая часть ---- */
   .main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
   .top { display: flex; align-items: center; justify-content: space-between; height: 18px; }
-  .app { font-size: 11px; color: rgba(255,255,255,.72); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .gear { -webkit-app-region: no-drag; background: none; border: 0; color: rgba(255,255,255,.72); cursor: pointer;
-    width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; flex: none; }
-  .gear:hover { background: rgba(255,255,255,.14); color: #fff; }
-  .gear svg { width: 15px; height: 15px; fill: currentColor; }
+  .app { font-size: calc(11px * var(--s, 1)); color: var(--bg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+  .topbtns { display: flex; align-items: center; gap: 2px; flex: none; }
+  .gear, .themebtn { -webkit-app-region: no-drag; border: 0; background: var(--bg); color: var(--fg); cursor: pointer;
+    width: calc(22px * var(--s, 1)); height: calc(22px * var(--s, 1)); border-radius: 50%; display: grid; place-items: center; flex: none;
+    opacity: 0; transition: opacity .15s; }
+  .gear:hover, .themebtn:hover { box-shadow: inset 0 0 0 999px rgba(255,255,255,.14); }
+  .gear svg, .themebtn svg { width: calc(15px * var(--s, 1)); height: calc(15px * var(--s, 1)); fill: currentColor; }
+  .card:hover .gear, .card:hover .themebtn, .gear:focus, .themebtn:focus { opacity: 1; }
 
   .line { display: flex; flex-direction: column; align-items: center; gap: 1px; min-width: 0; white-space: nowrap; }
   .line .t, .line .a { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
-  .line .t { font-size: 15px; font-weight: 700; }
-  .line .a { font-size: 12px; font-weight: 500; color: rgba(255,255,255,.78); }
+  .line .t { font-size: calc(15px * var(--s, 1)); font-weight: 700; color: var(--bg); }
+  .line .a { font-size: calc(12px * var(--s, 1)); font-weight: 500; color: var(--bg); }
   .line .dot { display: none; }
 
   .seek { -webkit-app-region: no-drag; height: 14px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
-  .track { position: relative; width: 100%; height: 4px; border-radius: 2px; background: rgba(255,255,255,.28); }
-  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 2px; background: #fff; }
-  .thumb { position: absolute; top: 50%; left: 0; width: 11px; height: 11px; margin: -5.5px 0 0 -5.5px; border-radius: 50%;
-    background: #fff; box-shadow: 0 0 0 3px rgba(80,110,255,.55); }
+  .track { position: relative; width: 100%; height: calc(4px * var(--s, 1)); border-radius: 99px; background: var(--bg);
+    box-shadow: 0 0 0 var(--lw, 0px) var(--line, transparent); }
+  .fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: var(--bg); }
+  .thumb { position: absolute; top: 50%; left: 0; width: calc(11px * var(--s, 1)); height: calc(11px * var(--s, 1)); transform: translate(-50%, -50%); border-radius: 50%;
+    background: var(--bg); box-shadow: 0 0 0 var(--lw, 3px) var(--line, rgba(80,110,255,.55)); }
   .seek.off { cursor: default; opacity: .55; }
   .seek.off .thumb { display: none; }
-  .times { display: flex; justify-content: space-between; font-size: 10px; color: rgba(255,255,255,.7); margin-top: -2px; font-variant-numeric: tabular-nums; }
+  .times { display: flex; justify-content: space-between; font-size: calc(10px * var(--s, 1)); color: var(--bg); margin-top: -2px; font-variant-numeric: tabular-nums; }
 
-  .btns { display: flex; justify-content: center; gap: 12px; margin-top: 1px; }
-  .btn { -webkit-app-region: no-drag; width: 34px; height: 34px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
-    background: rgba(255,255,255,.16); display: grid; place-items: center; transition: background .15s, transform .1s; }
-  .btn:hover { background: rgba(255,255,255,.26); }
+  .btns { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 1px; }
+  .btn { -webkit-app-region: no-drag; width: calc(34px * var(--s, 1)); height: calc(34px * var(--s, 1)); border-radius: 50%; border: 0; cursor: pointer;
+    color: var(--fg); background: var(--bg); display: grid; place-items: center; transition: transform .1s, box-shadow .15s; flex: none; }
+  .btn:hover { box-shadow: inset 0 0 0 999px rgba(255,255,255,.1); }
   .btn:active { transform: scale(.92); }
-  .btn svg { width: 17px; height: 17px; fill: currentColor; }
-  .btn.main-btn { width: 38px; height: 38px; margin-top: -2px; background: rgba(255,255,255,.24); }
-  .btn.main-btn svg { width: 20px; height: 20px; }
-  .btn.liked { color: #ff4d6d; }
+  .btn svg { width: calc(17px * var(--s, 1)); height: calc(17px * var(--s, 1)); fill: currentColor; }
+  .btn.main-btn { width: calc(38px * var(--s, 1)); height: calc(38px * var(--s, 1)); margin-top: -2px; }
+  .btn.main-btn svg { width: calc(20px * var(--s, 1)); height: calc(20px * var(--s, 1)); }
+  .btn.liked { color: var(--e-likeOn-bg, #ff4d6d); }
   .btn:disabled { opacity: .35; cursor: default; }
-  .btn:disabled:hover { background: rgba(255,255,255,.16); }
+  .btn:disabled:hover { box-shadow: none; }
 
-  .idle .vinyl { opacity: .75; }
+  .idle .vinyl { opacity: calc(var(--a, 1) * .75); }
   .idle .btns, .idle .seek, .idle .times { opacity: .35; pointer-events: none; }
 
-  /* ---- настройки ---- */
-  .panel { position: absolute; inset: 0; z-index: 5; display: none; flex-direction: column; gap: 5px; padding: 9px 18px;
-    background: #0c0d11; -webkit-app-region: no-drag; }
-  .panel.open { display: flex; }
-  .row { display: flex; align-items: center; gap: 8px; height: 20px; font-size: 11px; }
-  .row > span { width: 82px; color: #aab0bb; flex: none; }
-  .row .val { width: 34px; text-align: right; color: #aab0bb; flex: none; }
-  .corners { display: flex; gap: 5px; }
-  .corners button, .chip, .pbtn { height: 20px; border: 0; border-radius: 10px; background: rgba(255,255,255,.12); color: #fff;
-    cursor: pointer; font: inherit; font-size: 11px; }
-  .corners button { width: 34px; }
-  .corners button.on, .chip.on { background: #4f6bff; }
-  .chips { display: flex; gap: 5px; }
-  .chip { padding: 0 9px; }
-  .pbtn { padding: 0 14px; }
-  .pbtn.danger { background: rgba(255,77,109,.28); }
-  .spacer { flex: 1; }
-  input[type=range] { flex: 1; min-width: 0; height: 4px; accent-color: #4f6bff; }
-  .gear { opacity: 0; transition: opacity .15s; }
-  .card:hover .gear, .gear:focus { opacity: 1; }
+  /* громкость: свои элементы без нативного input, как у ползунка трека: в перетаскиваемом окне они работают как кнопки */
+  .vol { -webkit-app-region: no-drag; display: none; align-items: center; gap: 2px; margin: 0 6px; flex: none; }
+  .card.phone .vol { display: flex; }
+  .vbtn { -webkit-app-region: no-drag; width: calc(22px * var(--s, 1)); height: calc(22px * var(--s, 1)); border-radius: 50%; border: 0; background: var(--bg); cursor: pointer;
+    color: var(--fg); display: grid; place-items: center; }
+  .vbtn:hover { box-shadow: inset 0 0 0 999px rgba(255,255,255,.14); }
+  .vbtn svg { width: calc(15px * var(--s, 1)); height: calc(15px * var(--s, 1)); fill: currentColor; }
+  .vslider { -webkit-app-region: no-drag; width: 84px; height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+  .vtrack { position: relative; width: 100%; height: calc(4px * var(--s, 1)); border-radius: 99px; background: var(--bg); box-shadow: 0 0 0 var(--lw, 0px) var(--line, transparent); }
+  .vfill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 99px; background: var(--bg); }
+  .vthumb { position: absolute; top: 50%; left: 0; width: calc(11px * var(--s, 1)); height: calc(11px * var(--s, 1)); transform: translate(-50%, -50%); border-radius: 50%; background: var(--bg);
+    box-shadow: 0 0 0 var(--lw, 0px) var(--line, transparent); }
+
+  /* ---- режим предпросмотра внутри окна конфигуратора (?preview=1) ---- */
+  html.preview, html.preview body { width: 100vw; height: 100vh; }
+  .stage { display: none; }
+  html.preview .stage { display: block; position: absolute; inset: 0; overflow: hidden; }
+  html.preview .stage canvas { width: 100%; height: 100%; display: block; }
+  html.preview .card { position: absolute; left: 70px; top: 55px; cursor: default; }
+  html.preview .gear, html.preview .themebtn { opacity: 1; }
+  html.preview .hl { outline: 2px solid rgba(120,160,255,.95); outline-offset: 2px; }
+  html.preview .sel { outline: 2px dashed rgba(255,214,102,.95); outline-offset: 2px; }
 </style>
 </head>
 <body>
-<div class="card" id="card">
-  <div class="bg" id="bg"></div>
-  <div class="shade"></div>
+<div class="stage" id="stage"><canvas id="wall"></canvas></div>
+<div class="card surf" id="card" data-el="card">
+  <canvas class="glassbg" id="glassbg" width="420" height="150"></canvas>
+  <div class="cfill"></div>
+  <div class="bg" id="bg" data-el="cardBg"></div>
+  <div class="shade" data-el="shade"></div>
 
   <div class="content">
-    <div class="vinyl" id="vinyl"><div class="disc"><div class="cover" id="label"></div><div class="grooves"></div></div><div class="sheen"></div><div class="spindle"></div></div>
+    <div class="vinyl" id="vinyl" data-el="vinyl"><div class="disc"><div class="cover" id="label"></div><div class="grooves"></div></div><div class="sheen" data-el="sheen"></div><div class="spindle" data-el="spindle"></div></div>
 
     <div class="main">
       <div class="top">
-        <div class="app" id="app"></div>
-        <button class="gear" id="gear" title="Настройки"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.37.3.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+        <div class="app" id="app" data-el="appLabel"></div>
+        <div class="vol" id="vol" title="Громкость звука телефона на ПК"><button class="vbtn surf" id="vmute" data-el="volBtn" title="Выключить звук"></button><div class="vslider" id="vslider"><div class="vtrack" data-el="volTrack"><div class="vfill" id="vfill" data-el="volFill"></div><div class="vthumb" id="vthumb" data-el="volThumb"></div></div></div></div>
+        <div class="topbtns">
+          <button class="themebtn surf" id="themebtn" data-el="themeBtn" title="Оформление"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 0 0 0 18c.83 0 1.5-.67 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c2.76 0 5-2.24 5-5 0-4.42-4.03-8-9-8zm-5.5 9c-.83 0-1.5-.67-1.5-1.5S5.67 9 6.5 9 8 9.67 8 10.5 7.33 12 6.5 12zm3-4C8.67 8 8 7.33 8 6.5S8.67 5 9.5 5s1.5.67 1.5 1.5S10.33 8 9.5 8zm5 0c-.83 0-1.5-.67-1.5-1.5S13.67 5 14.5 5s1.5.67 1.5 1.5S15.33 8 14.5 8zm3 4c-.83 0-1.5-.67-1.5-1.5S16.67 9 17.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg></button>
+          <button class="gear surf" id="gear" data-el="gear" title="Настройки"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.07-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.61-.22l-2.39.96a7 7 0 0 0-1.62-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.59.24-1.13.56-1.62.94l-2.39-.96a.5.5 0 0 0-.61.22L2.65 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.05.31-.07.63-.07.94s.02.63.07.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.12.22.37.3.61.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.26.42.5.42h3.84c.25 0 .46-.18.5-.42l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.49 0 .61-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.01-1.58zM12 15.6A3.6 3.6 0 1 1 12 8.4a3.6 3.6 0 0 1 0 7.2z"/></svg></button>
+        </div>
       </div>
 
-      <div class="line"><span class="t" id="t"></span><span class="dot" id="dot">•</span><span class="a" id="a"></span></div>
+      <div class="line"><span class="t" id="t" data-el="title"></span><span class="dot" id="dot">•</span><span class="a" id="a" data-el="artist"></span></div>
 
       <div>
-        <div class="seek" id="seek"><div class="track"><div class="fill" id="fill"></div><div class="thumb" id="thumb"></div></div></div>
-        <div class="times"><span id="cur">00:00</span><span id="dur">--:--</span></div>
+        <div class="seek" id="seek"><div class="track" data-el="seekTrack"><div class="fill" id="fill" data-el="seekFill"></div><div class="thumb" id="thumb" data-el="seekThumb"></div></div></div>
+        <div class="times" data-el="times"><span id="cur">00:00</span><span id="dur">--:--</span></div>
       </div>
 
       <div class="btns">
-        <button class="btn" id="prev" title="Предыдущий"></button>
-        <button class="btn main-btn" id="play" title="Пауза / воспроизведение"></button>
-        <button class="btn" id="next" title="Следующий"></button>
-        <button class="btn" id="like" title="Нравится"></button>
+        <button class="btn surf" id="prev" data-el="btnPrev" title="Предыдущий"></button>
+        <button class="btn surf main-btn" id="play" data-el="btnPlay" title="Пауза / воспроизведение"></button>
+        <button class="btn surf" id="next" data-el="btnNext" title="Следующий"></button>
+        <button class="btn surf" id="like" data-el="btnLike" title="Нравится"></button>
       </div>
     </div>
-  </div>
-
-  <div class="panel" id="panel">
-    <div class="row"><span>Положение</span>
-      <div class="corners" id="corners">
-        <button data-c="tl" title="Слева сверху">↖</button><button data-c="tr" title="Справа сверху">↗</button>
-        <button data-c="bl" title="Слева снизу">↙</button><button data-c="br" title="Справа снизу">↘</button>
-      </div>
-      <div class="spacer"></div>
-    </div>
-    <div class="row"><span>Размер</span><input type="range" id="scale" min="70" max="160" step="5"><b class="val" id="scaleV"></b></div>
-    <div class="row"><span>Прозрачность</span><input type="range" id="opacity" min="40" max="100" step="2"><b class="val" id="opacityV"></b></div>
-    <div class="row chips">
-      <button class="chip" id="spin">Вращение</button>
-      <button class="chip" id="hide">Автоскрытие</button>
-      <button class="chip" id="auto">Автозапуск</button>
-    </div>
-    <div class="row"><button class="pbtn" id="done">Готово</button><div class="spacer"></div><button class="pbtn danger" id="quit">Выход</button></div>
   </div>
 </div>
 
 <script>
 'use strict';
 const $ = (s) => document.querySelector(s);
+const T = window.NPTheme;
+const PREVIEW = new URLSearchParams(location.search).get('preview') === '1';
+if (PREVIEW) document.documentElement.classList.add('preview');
+
 const ICONS = {
   play: 'M8 5v14l11-7z',
   pause: 'M6 5h4v14H6zm8 0h4v14h-4z',
@@ -159,11 +181,11 @@ const ICONS = {
 };
 const setIcon = (el, name) => { el.innerHTML = `<svg viewBox="0 0 24 24"><path d="${ICONS[name]}"/></svg>`; };
 
-let st = null, cfg = null, info = { connected: false, ips: [] };
+let st = null, cfg = null, monoKey = null;
 let base = { pos: 0, t: 0 };
 let dragging = false, dragPos = 0, artV = -1;
 
-const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NP': '1' }, body: JSON.stringify(body || {}) }).catch(() => {});
+const post = (path, body) => (PREVIEW ? Promise.resolve(null) : fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NP': '1' }, body: JSON.stringify(body || {}) }).then((r) => r.json()).catch(() => null));
 const cmd = (name, extra) => post('/cmd', { cmd: name, ...extra });
 
 const fmt = (ms) => {
@@ -184,33 +206,50 @@ const position = () => {
 function renderTrack() {
   const has = !!(st && st.title);
   $('#card').classList.toggle('idle', !has);
+  $('#card').classList.toggle('phone', !!(has && st.sourceKind === 'phone'));
 
   if (has) {
     $('#t').textContent = st.title;
     $('#a').textContent = st.artist;
     $('#dot').style.display = st.artist ? '' : 'none';
-    $('#app').textContent = st.app || '';
+    $('#app').textContent = st.label || st.app || '';
   } else {
-    $('#t').textContent = info.connected ? 'Ничего не играет' : 'Ожидание телефона';
+    $('#t').textContent = (st && st.idleTitle) || 'Ничего не играет';
     $('#a').textContent = '';
     $('#dot').style.display = 'none';
-    $('#app').textContent = info.connected ? 'Телефон подключён' : 'IP для телефона: ' + (info.ips.join(', ') || '—');
+    $('#app').textContent = (st && st.idleSub) || '';
   }
+  const ctl = !(has && st.controls === false);
 
   const v = has ? st.artVer : 0;
-  if (v !== artV) {
+  const mono = v ? '' : (has ? st.title : '');
+  if (v !== artV || mono !== monoKey) {
     artV = v;
+    monoKey = mono;
     const img = v ? `url(/art?v=${v})` : '';
     $('#bg').style.backgroundImage = img;
-    $('#label').style.backgroundImage = img;
     $('#vinyl').classList.toggle('noart', !v);
+    if (v) {
+      $('#label').style.backgroundImage = img;
+      $('#label').textContent = '';
+    } else if (mono) {
+      // у трека нет обложки: на пластинке цветная заглушка с первой буквой названия
+      let h = 0;
+      for (const ch of mono) h = (h * 31 + ch.codePointAt(0)) % 360;
+      $('#label').style.backgroundImage = `linear-gradient(135deg, hsl(${h} 55% 48%), hsl(${(h + 45) % 360} 60% 26%))`;
+      $('#label').textContent = (mono.match(/[\p{L}\p{N}]/u) || ['♪'])[0].toUpperCase();
+    } else {
+      $('#label').style.backgroundImage = '';
+      $('#label').textContent = '';
+    }
   }
 
   setIcon($('#play'), has && st.playing ? 'pause' : 'play');
   setIcon($('#like'), has && st.liked ? 'heartFill' : 'heart');
   $('#like').classList.toggle('liked', has && st.liked);
   $('#like').disabled = !(has && st.canLike);
-  $('#seek').classList.toggle('off', !(has && st.canSeek && st.duration));
+  ['prev', 'play', 'next'].forEach((id) => { $('#' + id).disabled = !ctl; });
+  $('#seek').classList.toggle('off', !(has && ctl && st.canSeek && st.duration));
   $('#vinyl').classList.toggle('on', !!(has && st.playing && cfg && cfg.spin));
   $('#dur').textContent = has ? fmt(st.duration || NaN) : '--:--';
   tick();
@@ -228,24 +267,190 @@ setInterval(tick, 200);
 
 function renderConfig() {
   $('#card').style.opacity = cfg.opacity / 100;
+  if (!volDragging) { vol = cfg.volume; if (vol > 0) volPrev = vol; paintVol(); }
   $('#vinyl').classList.toggle('on', !!(st && st.title && st.playing && cfg.spin));
-  document.querySelectorAll('#corners button').forEach((b) => b.classList.toggle('on', b.dataset.c === cfg.corner));
-  $('#scale').value = cfg.scale; $('#scaleV').textContent = cfg.scale + '%';
-  $('#opacity').value = cfg.opacity; $('#opacityV').textContent = cfg.opacity + '%';
-  $('#spin').classList.toggle('on', cfg.spin);
-  $('#hide').classList.toggle('on', cfg.hideWhenIdle);
-  $('#auto').classList.toggle('on', cfg.autostart);
+}
+
+// ---- громкость звука телефона ----
+const SPK = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+const SPK_OFF = '<svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.6 3 2.7-2.7-1.4-1.4-2.7 2.7-2.7-2.7-1.4 1.4 2.7 2.7-2.7 2.7 1.4 1.4 2.7-2.7 2.7 2.7 1.4-1.4z"/></svg>';
+let vol = 70, volPrev = 70, volDragging = false, volSend = 0;
+const vslider = $('#vslider');
+function paintVol() {
+  $('#vfill').style.width = vol + '%';
+  $('#vthumb').style.left = vol + '%';
+  $('#vmute').innerHTML = vol === 0 ? SPK_OFF : SPK;
+}
+function setVol(v, send) {
+  vol = Math.min(100, Math.max(0, Math.round(v)));
+  paintVol();
+  if (!send) return;
+  const now = performance.now();
+  clearTimeout(setVol.t);
+  if (now - volSend > 60) { volSend = now; post('/config', { volume: vol }); }
+  else setVol.t = setTimeout(() => { volSend = performance.now(); post('/config', { volume: vol }); }, 60);
+}
+const volFromEvent = (e) => {
+  const r = $('.vtrack').getBoundingClientRect();
+  return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * 100;
+};
+vslider.addEventListener('pointerdown', (e) => { volDragging = true; vslider.setPointerCapture(e.pointerId); setVol(volFromEvent(e), true); });
+vslider.addEventListener('pointermove', (e) => { if (volDragging) setVol(volFromEvent(e), true); });
+const volEnd = (e) => { if (!volDragging) return; volDragging = false; clearTimeout(setVol.t); post('/config', { volume: vol }); };
+vslider.addEventListener('pointerup', volEnd);
+vslider.addEventListener('pointercancel', volEnd);
+$('#vol').addEventListener('wheel', (e) => { e.preventDefault(); setVol(vol + (e.deltaY < 0 ? 5 : -5), true); }, { passive: false });
+$('#vmute').onclick = () => {
+  if (vol > 0) { volPrev = vol; setVol(0, true); } else { setVol(volPrev || 70, true); }
+};
+paintVol();
+
+// ================= оформление =================
+let theme = { v: 1, glass: {}, el: {} };
+let res = T.resolve(theme);
+
+// Liquid Glass: на ПК главный процесс присылает кадры рабочего стола под карточкой (карточка из захвата исключена),
+// здесь они размываются, насыщаются и на краях слегка «преломляются».
+const GL = {
+  W: 420, H: 150, P: 32, last: 0, have: false, mapKey: '', idx: null,
+  cv: $('#glassbg'), C: document.createElement('canvas'), B: document.createElement('canvas'),
+};
+GL.ctx = GL.cv.getContext('2d', { willReadFrequently: true });
+GL.C.width = GL.W + GL.P * 2; GL.C.height = GL.H + GL.P * 2;
+GL.B.width = GL.W; GL.B.height = GL.H;
+GL.bctx = GL.B.getContext('2d', { willReadFrequently: true });
+
+/** Кладёт кадр в запас вокруг карточки; края, которые вышли за экран, достраиваются крайними пикселями. */
+function glassSource(img, iw, ih, ox, oy, cw, ch) {
+  const c = GL.C.getContext('2d');
+  const Cw = GL.C.width, Ch = GL.C.height, P = GL.P;
+  const dx = Math.round(ox + P), dy = Math.round(oy + P), w = Math.round(cw), h = Math.round(ch);
+  c.clearRect(0, 0, Cw, Ch);
+  c.drawImage(img, 0, 0, iw, ih, dx, dy, w, h);
+  if (dx > 0) c.drawImage(GL.C, dx, dy, 1, h, 0, dy, dx, h);
+  const rx = dx + w;
+  if (rx < Cw) c.drawImage(GL.C, rx - 1, dy, 1, h, rx, dy, Cw - rx, h);
+  if (dy > 0) c.drawImage(GL.C, 0, dy, Cw, 1, 0, 0, Cw, dy);
+  const by = dy + h;
+  if (by < Ch) c.drawImage(GL.C, 0, by - 1, Cw, 1, 0, by, Cw, Ch - by);
+  GL.have = true;
+  GL.last = Date.now();
+}
+
+/** Карта смещений на краю: пиксель берётся чуть глубже внутрь, получается линза по краю карточки. */
+function refractMap(r, strength) {
+  const key = [r, strength].join('|');
+  if (key === GL.mapKey) return GL.idx;
+  const W = GL.W, H = GL.H, idx = new Int32Array(W * H);
+  const bevel = Math.min(26, H / 3), hx = W / 2, hy = H / 2;
+  const rr = Math.min(r, hx, hy);
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const px = x + .5 - hx, py = y + .5 - hy;
+      const qx = Math.abs(px) - (hx - rr), qy = Math.abs(py) - (hy - rr);
+      const ox = Math.max(qx, 0), oy = Math.max(qy, 0);
+      const sd = Math.hypot(ox, oy) + Math.min(Math.max(qx, qy), 0) - rr;   // отрицательное: внутри
+      const d = -sd;
+      let sx = x, sy = y;
+      if (d < bevel && d > -2) {
+        const t = 1 - Math.max(0, d) / bevel;
+        const mag = t * t * strength;
+        let nx, ny;
+        if (qx > 0 && qy > 0) { const l = Math.hypot(qx, qy) || 1; nx = Math.sign(px) * qx / l; ny = Math.sign(py) * qy / l; }
+        else if (qx > qy) { nx = Math.sign(px); ny = 0; } else { nx = 0; ny = Math.sign(py); }
+        sx = Math.min(W - 1, Math.max(0, Math.round(x - nx * mag)));
+        sy = Math.min(H - 1, Math.max(0, Math.round(y - ny * mag)));
+      }
+      idx[y * W + x] = sy * W + sx;
+    }
+  }
+  GL.mapKey = key; GL.idx = idx;
+  return idx;
+}
+
+function glassRender() {
+  if (!GL.have) return;
+  const card = res.el.card, g = res.glass;
+  GL.bctx.clearRect(0, 0, GL.W, GL.H);
+  GL.bctx.filter = `blur(${(card.frost * 0.6).toFixed(1)}px) saturate(${g.saturate}%)`;
+  GL.bctx.drawImage(GL.C, -GL.P, -GL.P);
+  GL.bctx.filter = 'none';
+  const strength = g.refract * 0.24;
+  if (strength < 0.5) { GL.ctx.clearRect(0, 0, GL.W, GL.H); GL.ctx.drawImage(GL.B, 0, 0); return; }
+  const idx = refractMap(card.radius, strength);
+  const src = GL.bctx.getImageData(0, 0, GL.W, GL.H);
+  const out = GL.ctx.createImageData(GL.W, GL.H);
+  const s32 = new Uint32Array(src.data.buffer), o32 = new Uint32Array(out.data.buffer);
+  for (let i = 0; i < o32.length; i++) o32[i] = s32[idx[i]];
+  GL.ctx.putImageData(out, 0, 0);
+}
+
+function updateNoCap() {
+  const on = res.el.card.glass === true;
+  $('#card').classList.toggle('nocap', on && !(GL.have && Date.now() - GL.last < 3000));
+}
+setInterval(updateNoCap, 1000);
+
+function applyTheme(t) {
+  theme = t;
+  res = T.resolve(t);
+  T.apply(res, document);
+  updateNoCap();
+  glassRender();
+}
+applyTheme(theme);
+
+if (!PREVIEW && window.npGlass) {
+  let busy = false;
+  window.npGlass.onFrame(async (f) => {
+    if (busy) return;
+    if (!f || !f.ok) { GL.have = false; updateNoCap(); return; }
+    busy = true;
+    try {
+      const bmp = await createImageBitmap(new Blob([f.jpeg], { type: 'image/jpeg' }));
+      glassSource(bmp, bmp.width, bmp.height, f.ox, f.oy, f.cw, f.ch);
+      bmp.close();
+      glassRender();
+      updateNoCap();
+    } catch (_) { /* кадр пропускаем */ } finally { busy = false; }
+  });
+}
+
+// ---- предпросмотр в окне конфигуратора: вместо рабочего стола рисуем обои ----
+function drawWall() {
+  const cv = $('#wall'), w = innerWidth, h = innerHeight;
+  cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  const g = c.createLinearGradient(0, 0, w, h);
+  g.addColorStop(0, '#1d4ed8'); g.addColorStop(.5, '#7c3aed'); g.addColorStop(1, '#f97316');
+  c.fillStyle = g; c.fillRect(0, 0, w, h);
+  const blob = (x, y, r, col) => { const rg = c.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); c.fillStyle = rg; c.fillRect(0, 0, w, h); };
+  blob(w * .2, h * .3, h * .9, 'rgba(34,211,238,.85)'); blob(w * .85, h * .75, h * .9, 'rgba(244,63,94,.8)'); blob(w * .55, h * .1, h * .7, 'rgba(250,204,21,.65)');
+  c.fillStyle = 'rgba(255,255,255,.9)'; c.fillRect(w * .62, h * .12, w * .3, h * .5);
+  c.fillStyle = 'rgba(20,20,30,.85)'; c.fillRect(w * .62, h * .12, w * .3, 18);
+  for (let i = 0; i < 7; i++) { c.fillStyle = 'rgba(40,40,60,.55)'; c.fillRect(w * .65, h * .12 + 34 + i * 20, w * (.12 + (i % 3) * .05), 7); }
+  c.fillStyle = 'rgba(0,0,0,.75)'; c.fillRect(0, h - 26, w, 26);
+  return cv;
+}
+function previewFrame() {
+  const cv = drawWall();
+  const left = 70, top = 55;      // положение карточки в предпросмотре
+  glassSource(cv, cv.width, cv.height, -left, -top, cv.width, cv.height);
+  glassRender();
+  updateNoCap();
 }
 
 // ---- события сервера ----
 const es = new EventSource('/events');
-es.addEventListener('state', (e) => {
-  st = JSON.parse(e.data);
-  base = { pos: st.position + (st.playing ? st.age * (st.speed || 1) : 0), t: performance.now() };
-  renderTrack();
-});
+if (!PREVIEW) {
+  es.addEventListener('state', (e) => {
+    st = JSON.parse(e.data);
+    base = { pos: st.position + (st.playing ? st.age * (st.speed || 1) : 0), t: performance.now() };
+    renderTrack();
+  });
+}
 es.addEventListener('config', (e) => { cfg = JSON.parse(e.data); renderConfig(); });
-es.addEventListener('info', (e) => { info = JSON.parse(e.data); renderTrack(); });
+es.addEventListener('theme', (e) => { applyTheme(JSON.parse(e.data)); });
 
 // ---- кнопки ----
 setIcon($('#prev'), 'prev'); setIcon($('#next'), 'next'); setIcon($('#play'), 'play'); setIcon($('#like'), 'heart');
@@ -268,7 +473,7 @@ const posFromEvent = (e) => {
   return Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (st ? st.duration : 0);
 };
 seek.addEventListener('pointerdown', (e) => {
-  if (!st || !st.canSeek || !st.duration) return;
+  if (PREVIEW || !st || !st.canSeek || !st.duration) return;
   dragging = true; seek.setPointerCapture(e.pointerId); dragPos = posFromEvent(e); tick();
 });
 seek.addEventListener('pointermove', (e) => { if (dragging) { dragPos = posFromEvent(e); tick(); } });
@@ -281,20 +486,57 @@ seek.addEventListener('pointerup', (e) => {
   tick();
 });
 
-// ---- настройки ----
-const panel = $('#panel');
-window.openSettings = () => panel.classList.add('open');
-$('#gear').onclick = window.openSettings;
-$('#done').onclick = () => panel.classList.remove('open');
-$('#quit').onclick = () => post('/quit');
-document.querySelectorAll('#corners button').forEach((b) => { b.onclick = () => post('/config', { corner: b.dataset.c, pos: null }); });
-$('#scale').onchange = (e) => post('/config', { scale: Number(e.target.value) });
-$('#scale').oninput = (e) => { $('#scaleV').textContent = e.target.value + '%'; };
-$('#opacity').oninput = (e) => { $('#opacityV').textContent = e.target.value + '%'; $('#card').style.opacity = e.target.value / 100; };
-$('#opacity').onchange = (e) => post('/config', { opacity: Number(e.target.value) });
-$('#spin').onclick = () => post('/config', { spin: !cfg.spin });
-$('#hide').onclick = () => post('/config', { hideWhenIdle: !cfg.hideWhenIdle });
-$('#auto').onclick = () => post('/config', { autostart: !cfg.autostart });
+// ---- настройки и оформление открываются в отдельных окнах ----
+const openSettings = async () => {
+  const r = await post('/open-settings');
+  if (!r || !r.handled) window.open('/settings', 'np-settings', 'width=560,height=720');
+};
+window.openSettings = openSettings;
+$('#gear').onclick = openSettings;
+$('#themebtn').onclick = async () => {
+  const r = await post('/open-theme');
+  if (!r || !r.handled) window.open('/theme-editor', 'np-theme', 'width=980,height=760');
+};
+
+// ---- перетаскивание карточки: само окно двигает главный процесс (бросок к углу), здесь только «взял» и «отпустил» ----
+(() => {
+  const card = $('#card');
+  let held = false;
+  const release = () => { if (!held) return; held = false; card.classList.remove('grabbing'); window.npDrag.end(); };
+  card.addEventListener('pointerdown', (e) => {
+    if (PREVIEW || e.button !== 0 || !window.npDrag || e.target.closest('button, input, .seek, .vslider, .vol')) return;
+    held = true; card.classList.add('grabbing'); card.setPointerCapture(e.pointerId); window.npDrag.start();
+  });
+  card.addEventListener('pointerup', release);
+  card.addEventListener('pointercancel', release);
+  card.addEventListener('lostpointercapture', release);
+  window.addEventListener('blur', release);
+})();
+
+// ---- предпросмотр: демо-трек, выбор элемента кликом, связь с конфигуратором ----
+if (PREVIEW) {
+  cfg = { spin: true, opacity: 100, volume: 70, scale: 100 };
+  st = { title: 'Название трека', artist: 'Исполнитель', app: 'Музыка', label: 'Телефон · Музыка', playing: true, position: 83000, duration: 215000,
+    speed: 1, canSeek: true, canLike: true, liked: false, controls: true, sourceKind: 'phone', artVer: 0, age: 0 };
+  base = { pos: st.position, t: performance.now() };
+  renderTrack(); renderConfig();
+  previewFrame();
+  addEventListener('resize', previewFrame);
+  let hl = null, sel = null;
+  const mark = (cls, el) => { document.querySelectorAll('.' + cls).forEach((n) => n.classList.remove(cls)); if (el) el.classList.add(cls); };
+  document.addEventListener('mouseover', (e) => { hl = e.target.closest ? e.target.closest('[data-el]') : null; mark('hl', hl); });
+  document.addEventListener('mouseleave', () => mark('hl', null));
+  document.addEventListener('click', (e) => {
+    const n = e.target.closest('[data-el]');
+    e.preventDefault(); e.stopPropagation();
+    if (n && parent !== window) parent.postMessage({ np: 'select', id: n.dataset.el }, '*');
+  }, true);
+  addEventListener('message', (e) => {
+    if (!e.data || e.data.np !== 'highlight') return;
+    sel = e.data.id ? document.querySelector(`[data-el="${CSS.escape(e.data.id)}"]`) : null;
+    mark('sel', sel);
+  });
+}
 </script>
 </body>
 </html>
