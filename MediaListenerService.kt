@@ -121,6 +121,19 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private fun handleCommand(cmd: JSONObject) {
+        if (cmd.optString("cmd") == "theme") {
+            // оформление с ПК («Скопировать на телефон»): проверяется и применяется в ThemeStore
+            try {
+                ThemeStore.load(this)
+                cmd.optJSONObject("theme")?.let { ThemeStore.importShared(this, it) }
+            } catch (_: Exception) {
+            }
+            return
+        }
+        if (cmd.optString("cmd") == "audio") {
+            AudioStreamService.requestAudio(cmd.optLong("pos") == 1L)
+            return
+        }
         val c = MediaUtil.pick(controllers) ?: return
         MediaUtil.execute(c, cmd.optString("cmd"), cmd.optLong("pos"))
     }
@@ -188,6 +201,8 @@ class MediaListenerService : NotificationListenerService() {
         val sentArt = if (json.has("art")) cachedArt else null
         Sender.post(this, json) { resp ->
             if (resp != null) {
+                // ПК сообщает, нужен ли ему звук телефона (источник «телефон»)
+                if (resp.has("audio")) AudioStreamService.requestAudio(resp.optBoolean("audio"))
                 if (sentArt != null) artSent = sentArt
                 // ПК перезапустился и обложки у него нет, отправляем заново
                 if (resp.optBoolean("needArt")) {
