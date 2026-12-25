@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NowPlaying — оформление</title>
+<script src="/theme.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  /* Само окно конфигуратора всегда в одном нейтральном виде, чтобы им можно было пользоваться при любой теме. */
+  body { background: #14131f; color: #eceaf7; font: 14px/1.35 "Segoe UI", system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; }
+  ::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 5px; border: 2px solid transparent; background-clip: padding-box; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid rgba(255,255,255,.08); background: #1a1830; }
+  header h1 { font-size: 16px; font-weight: 700; margin-right: 6px; }
+  .sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.1); margin: 0 4px; }
+  .btn { border: 0; border-radius: 999px; padding: 7px 14px; font-weight: 600; background: rgba(255,255,255,.12); transition: background .15s; }
+  .btn:hover { background: rgba(255,255,255,.22); }
+  .btn.accent { background: #d2466e; }
+  .btn.accent:hover { background: #e0587f; }
+  .btn.danger { background: rgba(255,77,109,.28); }
+  .btn.danger:hover { background: rgba(255,77,109,.42); }
+  .btn:focus-visible, .item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  #msg { font-size: 12px; color: #9fe8b8; flex-basis: 100%; }
+  #msg:empty { display: none; }
+  #msg.err { color: #ff9a9a; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  nav { width: 270px; flex: none; overflow-y: auto; padding: 10px 8px 20px; border-right: 1px solid rgba(255,255,255,.08); background: #181628; }
+  nav h2 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: #8f8cae; margin: 14px 8px 4px; font-weight: 600; }
+  .item { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 7px 10px; }
+  .item:hover { background: rgba(255,255,255,.07); }
+  .item.on { background: rgba(210,70,110,.25); box-shadow: inset 0 0 0 1.5px #d2466e; }
+  .item .sw { width: 14px; height: 14px; border-radius: 4px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .item .mark { margin-left: auto; font-size: 10px; color: #ffd666; flex: none; }
+
+  section.pane { flex: 1; min-width: 0; overflow-y: auto; padding: 14px 18px 30px; }
+  .preview { position: relative; border-radius: 14px; overflow: hidden; height: 260px; min-width: 560px; border: 1px solid rgba(255,255,255,.1); background: #000; }
+  .preview iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .hint { font-size: 12px; color: #8f8cae; margin: 8px 2px 14px; }
+
+  .box { background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); border-radius: 16px; padding: 14px 16px; }
+  .box h3 { font-size: 15px; margin-bottom: 2px; }
+  .box .sub { font-size: 12px; color: #8f8cae; margin-bottom: 10px; }
+  .row { display: flex; align-items: center; gap: 12px; min-height: 36px; }
+  .row > label, .row > .lbl { width: 190px; flex: none; color: #b9b6d6; }
+  .row .val { width: 62px; text-align: right; flex: none; font-weight: 600; color: #b9b6d6; font-variant-numeric: tabular-nums; }
+  .row .clr { display: flex; align-items: center; gap: 8px; flex: 1; }
+  input[type=color] { width: 44px; height: 28px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; padding: 0; background: none; cursor: pointer; }
+  input[type=text] { width: 96px; background: rgba(0,0,0,.3); border: 1px solid rgba(255,255,255,.15); color: inherit; border-radius: 8px; padding: 5px 8px; font: inherit; }
+  input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 0; height: 4px; border-radius: 2px; cursor: pointer; outline: none;
+    background: linear-gradient(90deg, #fff var(--p, 50%), rgba(255,255,255,.25) var(--p, 50%)); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(80,110,255,.55); }
+  .tog { border: 0; border-radius: 999px; padding: 6px 16px; font-weight: 600; background: rgba(255,255,255,.12); }
+  .tog.on { background: #fff; color: #1a1536; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .note { font-size: 12px; color: #8f8cae; margin-top: 10px; }
+  .badge { font-size: 11px; color: #ffd666; margin-left: 6px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Оформление</h1>
+  <button class="btn" data-preset="default" title="Вернуть исходный вид">Стандартный</button>
+  <button class="btn accent" data-preset="glass" title="Включить Liquid Glass для карточки, кнопок и панелей">Liquid Glass</button>
+  <button class="btn" data-preset="matte" title="Матовые тёмные поверхности">Матовый тёмный</button>
+  <span class="sep"></span>
+  <button class="btn" id="push" title="Отправить общие элементы оформления (пластинка, текст, ползунок, кнопки плеера) на телефон">Скопировать на телефон →</button>
+  <button class="btn danger" id="resetAll">Сбросить всё</button>
+  <div id="msg"></div>
+</header>
+
+<main>
+  <nav id="nav"></nav>
+  <section class="pane" id="pane">
+    <div class="preview"><iframe id="pv" src="/?preview=1" title="Предпросмотр"></iframe></div>
+    <div class="hint">Нажмите на любой элемент в предпросмотре или выберите его в списке слева. Изменения сразу видны на карточке. Желтая пунктирная рамка показывает выбранный элемент.</div>
+    <div id="editor"></div>
+  </section>
+</main>
+
+<script>
+'use strict';
+const T = window.NPTheme;
+const $ = (s) => document.querySelector(s);
+const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-NP': '1' }, body: JSON.stringify(body || {}) })
+  .then((r) => r.json().catch(() => ({}))).catch(() => ({}));
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+let theme = { v: 1, glass: {}, el: {} };
+let res = T.resolve(theme);
+let sel = '__card';
+let cfg = null;
+let glassSt = { state: 'off', text: '' };
+
+const elems = T.schema.elements.filter((e) => e.dev.includes('pc'));
+const byId = new Map(elems.map((e) => [e.id, e]));
+
+// ---- сообщение в шапке ----
+let msgTimer = 0;
+function say(text, err) {
+  const m = $('#msg');
+  m.textContent = text; m.className = err ? 'err' : '';
+  clearTimeout(msgTimer);
+  msgTimer = setTimeout(() => { m.textContent = ''; }, 6000);
+}
+
+// ---- отправка правок: объединяем быстрые изменения ползунков в один запрос ----
+let pending = null, sendTimer = 0;
+function queue(patch) {
+  pending = pending || { el: {}, glass: {} };
+  for (const id of Object.keys(patch.el || {})) pending.el[id] = { ...(pending.el[id] || {}), ...patch.el[id] };
+  Object.assign(pending.glass, patch.glass || {});
+  if (!sendTimer) sendTimer = setTimeout(() => { const b = pending; pending = null; sendTimer = 0; post('/theme', b); }, 40);
+}
+function setProp(id, prop, val) {
+  const patch = { el: { [id]: { [prop]: val } } };
+  theme = T.applyPatch(theme, patch); res = T.resolve(theme);
+  queue(patch);
+  refreshList();
+}
+function setGlass(key, val) {
+  const patch = { glass: { [key]: val } };
+  theme = T.applyPatch(theme, patch); res = T.resolve(theme);
+  queue(patch);
+}
+
+// ---- список элементов ----
+function swatch(e) {
+  const r = res.el[e.id];
+  const c = r.color || r.fg || r.stroke || '#777777';
+  return `<span class="sw" style="background:${esc(c)}"></span>`;
+}
+function renderNav() {
+  let h = `<h2>Общее</h2>
+    <button class="item" data-sel="__card"><span class="sw" style="background:#14161c"></span>Карточка в целом</button>
+    <button class="item" data-sel="__glass"><span class="sw" style="background:linear-gradient(135deg,#7dd3fc,#c4b5fd)"></span>Параметры Liquid Glass</button>`;
+  for (const g of T.schema.groups) {
+    const list = elems.filter((e) => e.group === g.id);
+    if (!list.length) continue;
+    h += `<h2>${esc(g.label)}</h2>` + list.map((e) => `<button class="item" data-sel="${e.id}">${swatch(e)}<span>${esc(e.label)}</span><span class="mark"></span></button>`).join('');
+  }
+  $('#nav').innerHTML = h;
+  refreshList();
+}
+function refreshList() {
+  document.querySelectorAll('.item').forEach((b) => {
+    const id = b.dataset.sel;
+    b.classList.toggle('on', id === sel);
+    const e = byId.get(id);
+    if (!e) return;
+    const sw = b.querySelector('.sw');
+    const r = res.el[id];
+    if (sw) sw.style.background = r.color || r.fg || r.stroke || '#777777';
+    const mk = b.querySelector('.mark');
+    if (mk) mk.textContent = theme.el[id] ? 'изменён' : '';
+  });
+}
+$('#nav').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-sel]');
+  if (b) select(b.dataset.sel);
+});
+
+function select(id) {
+  sel = id;
+  refreshList();
+  renderEditor();
+  const f = $('#pv').contentWindow;
+  if (f) f.postMessage({ np: 'highlight', id: byId.has(id) ? id : '' }, '*');
+  const it = document.querySelector(`.item[data-sel="${CSS.escape(id)}"]`);
+  if (it) it.scrollIntoView({ block: 'nearest' });
+}
+window.addEventListener('message', (e) => {
+  if (e.source === $('#pv').contentWindow && e.data && e.data.np === 'select' && byId.has(e.data.id)) select(e.data.id);
+});
+$('#pv').addEventListener('load', () => select(sel));
+
+// ---- редактор выбранного элемента ----
+const paint = (r) => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+
+function rangeRow(label, key, min, max, val, unit, step) {
+  return `<div class="row"><label>${esc(label)}</label><input type="range" data-k="${key}" min="${min}" max="${max}" step="${step || 1}" value="${val}"><b class="val" data-v="${key}">${val}${unit || ''}</b></div>`;
+}
+
+function renderEditor() {
+  const box = $('#editor');
+  if (sel === '__card') return renderCardBox(box);
+  if (sel === '__glass') return renderGlassBox(box);
+  const e = byId.get(sel);
+  if (!e) { box.innerHTML = ''; return; }
+  let h = `<div class="box"><h3>${esc(e.label)}</h3><div class="sub">Любые изменения применяются сразу.</div>`;
+  for (const p of e.props) {
+    const spec = T.schema.props[p];
+    const label = T.labelOf(e, p);
+    if (spec.type === 'color') {
+      h += `<div class="row"><label>${esc(label)}</label><div class="clr"><input type="color" data-p="${p}"><input type="text" data-t="${p}" maxlength="7" spellcheck="false">`
+        + (spec.empty ? `<button class="btn" data-auto="${p}" title="Убрать свой цвет">Авто</button>` : '') + '</div></div>';
+    } else if (spec.type === 'bool') {
+      h += `<div class="row"><label>${esc(label)}</label><button class="tog" data-p="${p}"></button></div>`;
+    } else {
+      const [lo, hi] = T.rangeOf(e, p);
+      h += rangeRow(label, p, lo, hi, 0, spec.unit === 'px' ? ' px' : '%');
+    }
+  }
+  h += `<div class="actions"><button class="btn" id="resetEl">Сбросить этот элемент</button></div>`;
+  if (e.props.includes('glass')) h += `<div class="note">Liquid Glass: полупрозрачная поверхность с размытием того, что под ней, бликами по краю и преломлением. Матовость задаёт силу размытия, непрозрачность и цвет — тон стекла.</div>`;
+  if (e.id === 'card') h += `<div class="note" id="glassNote"></div>`;
+  h += '</div>';
+  box.innerHTML = h;
+  box.querySelectorAll('input[type=range]').forEach((r) => {
+    r.addEventListener('pointerdown', () => { r.dataset.busy = '1'; });
+    r.addEventListener('pointerup', () => { r.dataset.busy = ''; });
+    r.addEventListener('input', () => { setProp(sel, r.dataset.k, Number(r.value)); paint(r); const v = box.querySelector(`[data-v="${r.dataset.k}"]`); if (v) v.textContent = fmtVal(e, r.dataset.k, r.value); });
+  });
+  box.querySelectorAll('input[type=color]').forEach((c) => c.addEventListener('input', () => setProp(sel, c.dataset.p, c.value)));
+  box.querySelectorAll('input[type=text]').forEach((t) => {
+    t.addEventListener('focus', () => { t.dataset.busy = '1'; });
+    t.addEventListener('blur', () => { t.dataset.busy = ''; syncEditor(); });
+    t.addEventListener('input', () => { const v = t.value.trim(); const w = /^#[0-9a-f]{6}$/i.test(v) ? v : (/^[0-9a-f]{6}$/i.test(v) ? '#' + v : null); if (w) setProp(sel, t.dataset.t, w.toLowerCase()); });
+  });
+  box.querySelectorAll('.tog').forEach((b) => b.addEventListener('click', () => { setProp(sel, b.dataset.p, !res.el[sel][b.dataset.p]); syncEditor(); }));
+  box.querySelectorAll('[data-auto]').forEach((b) => b.addEventListener('click', () => { setProp(sel, b.dataset.auto, ''); syncEditor(); }));
+  $('#resetEl').onclick = () => { theme = T.applyPatch(theme, { reset: [sel] }); res = T.resolve(theme); post('/theme', { reset: [sel] }); syncEditor(); refreshList(); };
+  syncEditor();
+}
+
+const fmtVal = (e, p, v) => v + (T.schema.props[p].unit === 'px' ? ' px' : '%');
+
+/** Подставляет текущие значения в уже построенные поля (поля, которые сейчас двигают или правят, не трогаем). */
+function syncEditor() {
+  const box = $('#editor');
+  const e = byId.get(sel);
+  if (e) {
+    const r = res.el[sel];
+    for (const p of e.props) {
+      const spec = T.schema.props[p];
+      const v = r[p];
+      if (spec.type === 'color') {
+        const c = box.querySelector(`input[type=color][data-p="${p}"]`);
+        const t = box.querySelector(`input[type=text][data-t="${p}"]`);
+        const shown = v || '#000000';
+        if (c) c.value = shown;
+        if (t && t.dataset.busy !== '1') t.value = v ? v : 'авто';
+      } else if (spec.type === 'bool') {
+        const b = box.querySelector(`.tog[data-p="${p}"]`);
+        if (b) { b.classList.toggle('on', !!v); b.textContent = v ? 'Включено' : 'Выключено'; }
+      } else {
+        const rg = box.querySelector(`input[type=range][data-k="${p}"]`);
+        if (rg && rg.dataset.busy !== '1') { rg.value = v; paint(rg); }
+        const lab = box.querySelector(`[data-v="${p}"]`);
+        if (lab) lab.textContent = fmtVal(e, p, v);
+      }
+    }
+    const gn = $('#glassNote');
+    if (gn) gn.textContent = res.el.card.glass ? glassSt.text : '';
+  } else if (sel === '__glass') {
+    for (const k of Object.keys(T.schema.glassProps)) {
+      const rg = box.querySelector(`input[data-g="${k}"]`);
+      if (rg && rg.dataset.busy !== '1') { rg.value = res.glass[k]; paint(rg); }
+      const lab = box.querySelector(`[data-gv="${k}"]`);
+      if (lab) lab.textContent = res.glass[k] + T.schema.glassProps[k].unit;
+    }
+    const gs = $('#glassState');
+    if (gs) gs.textContent = glassSt.text || (res.el.card.glass ? '' : 'Liquid Glass для карточки выключен: включите его в разделе «Карточка (основа)» или кнопкой «Liquid Glass» сверху.');
+  } else if (sel === '__card' && cfg) {
+    for (const k of ['scale', 'opacity']) {
+      const rg = box.querySelector(`input[data-c="${k}"]`);
+      if (rg && rg.dataset.busy !== '1') { rg.value = cfg[k]; paint(rg); }
+      const lab = box.querySelector(`[data-cv="${k}"]`);
+      if (lab) lab.textContent = cfg[k] + '%';
+    }
+  }
+}
+
+function renderGlassBox(box) {
+  let h = '<div class="box"><h3>Параметры Liquid Glass</h3><div class="sub">Общие для всех стеклянных элементов.</div>';
+  for (const [k, spec] of Object.entries(T.schema.glassProps)) h += rangeRow(spec.label, k, spec.min, spec.max, res.glass[k], spec.unit).replace('data-k=', 'data-g=').replace(`data-v="${k}"`, `data-gv="${k}"`);
+  h += '<div class="note" id="glassState"></div>';
+  h += `<div class="note">Стекло карточки размывает реальный рабочий стол под ней (Windows 10 версии 2004 и новее, включая Windows 11). Чем выше частота обновления, тем плавнее стекло при движении окон под карточкой и тем больше нагрузка на процессор.</div></div>`;
+  box.innerHTML = h;
+  box.querySelectorAll('input[data-g]').forEach((r) => {
+    r.addEventListener('pointerdown', () => { r.dataset.busy = '1'; });
+    r.addEventListener('pointerup', () => { r.dataset.busy = ''; });
+    r.addEventListener('input', () => { setGlass(r.dataset.g, Number(r.value)); paint(r); const l = box.querySelector(`[data-gv="${r.dataset.g}"]`); if (l) l.textContent = r.value + T.schema.glassProps[r.dataset.g].unit; });
+  });
+  syncEditor();
+}
+
+function renderCardBox(box) {
+  box.innerHTML = `<div class="box"><h3>Карточка в целом</h3><div class="sub">Размер и общая прозрачность всего окна карточки.</div>
+    <div class="row"><label>Размер карточки</label><input type="range" data-c="scale" min="70" max="160" step="5" value="100"><b class="val" data-cv="scale"></b></div>
+    <div class="row"><label>Прозрачность окна</label><input type="range" data-c="opacity" min="40" max="100" step="2" value="100"><b class="val" data-cv="opacity"></b></div>
+    <div class="note">Все остальные размеры (пластинка, кнопки, текст, ползунки) настраиваются у каждого элемента отдельно. Размер карточки меняет весь интерфейс пропорционально.</div></div>`;
+  box.querySelectorAll('input[data-c]').forEach((r) => {
+    r.addEventListener('pointerdown', () => { r.dataset.busy = '1'; });
+    r.addEventListener('pointerup', () => { r.dataset.busy = ''; });
+    r.addEventListener('input', () => { paint(r); const l = box.querySelector(`[data-cv="${r.dataset.c}"]`); if (l) l.textContent = r.value + '%'; });
+    r.addEventListener('change', () => post('/config', { [r.dataset.c]: Number(r.value) }));
+  });
+  syncEditor();
+}
+
+// ---- шапка ----
+document.querySelectorAll('[data-preset]').forEach((b) => {
+  b.onclick = () => { post('/theme', { preset: b.dataset.preset }); say('Применён набор «' + b.textContent + '»'); };
+});
+$('#resetAll').onclick = () => { if (confirm('Сбросить оформление всех элементов к исходному?')) { post('/theme', { resetAll: true }); say('Оформление сброшено'); } };
+$('#push').onclick = async () => {
+  const r = await post('/theme/push');
+  if (r && r.ok) say('Отправлено на телефон: пластинка, текст, ползунок и кнопки плеера. Приложение должно быть запущено.');
+  else say((r && r.error) || 'Не удалось отправить на телефон', true);
+};
+
+// ---- события сервера ----
+const es = new EventSource('/events');
+es.addEventListener('theme', (e) => {
+  theme = JSON.parse(e.data); res = T.resolve(theme);
+  refreshList(); syncEditor();
+});
+es.addEventListener('config', (e) => { cfg = JSON.parse(e.data); syncEditor(); });
+es.addEventListener('glass', (e) => { glassSt = JSON.parse(e.data); syncEditor(); });
+es.addEventListener('themeCopied', () => say('Получено оформление с телефона'));
+
+renderNav();
+renderEditor();
+</script>
+</body>
+</html>

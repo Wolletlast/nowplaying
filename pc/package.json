@@ -29,6 +29,8 @@
       "pcmedia.js",
       "snap.js",
       "preload.js",
+      "theme.js",
+      "theme-schema.json",
       "ps/**/*"
     ],
     "win": {

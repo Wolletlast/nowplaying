@@ -94,7 +94,10 @@ object Sender {
     }
 
     /** Отправляет состояние в фоновом потоке. onDone получает ответ ПК или null при ошибке. */
-    fun post(ctx: Context, json: JSONObject, onDone: ((JSONObject?) -> Unit)? = null) {
+    fun post(ctx: Context, json: JSONObject, onDone: ((JSONObject?) -> Unit)? = null) = postTo(ctx, "/now", json, onDone)
+
+    /** То же для любого адреса сервера на ПК, например "/theme-in" для копирования оформления. */
+    fun postTo(ctx: Context, path: String, json: JSONObject, onDone: ((JSONObject?) -> Unit)? = null) {
         executor.execute {
             var ip = target(ctx)
             if (ip.isEmpty()) ip = discover(ctx).orEmpty()
@@ -104,7 +107,7 @@ object Sender {
             }
             var result: JSONObject? = null
             try {
-                val conn = URL("http://$ip:$PORT/now").openConnection() as HttpURLConnection
+                val conn = URL("http://$ip:$PORT$path").openConnection() as HttpURLConnection
                 conn.connectTimeout = 2500
                 conn.readTimeout = 3000
                 conn.requestMethod = "POST"

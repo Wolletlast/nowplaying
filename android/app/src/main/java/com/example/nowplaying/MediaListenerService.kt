@@ -121,6 +121,15 @@ class MediaListenerService : NotificationListenerService() {
     }
 
     private fun handleCommand(cmd: JSONObject) {
+        if (cmd.optString("cmd") == "theme") {
+            // оформление с ПК («Скопировать на телефон»): проверяется и применяется в ThemeStore
+            try {
+                ThemeStore.load(this)
+                cmd.optJSONObject("theme")?.let { ThemeStore.importShared(this, it) }
+            } catch (_: Exception) {
+            }
+            return
+        }
         if (cmd.optString("cmd") == "audio") {
             AudioStreamService.requestAudio(cmd.optLong("pos") == 1L)
             return

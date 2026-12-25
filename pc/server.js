@@ -11,6 +11,7 @@ const dgram = require('dgram');
 const path = require('path');
 const { EventEmitter } = require('events');
 const winps = require('./winps');
+const NPTheme = require('./theme');
 
 const PORT = Number(process.env.NP_PORT) || 8765;
 const DISCOVERY_PORT = Number(process.env.NP_DISCOVERY_PORT) || 8766;
@@ -33,6 +34,13 @@ const SOURCE_RE = /^(auto|phone|pc:.{1,300}|win:\d{1,10})$/;
 let config = { ...DEFAULT_CONFIG };
 let configFile = null;
 let userDir = null;
+
+// ---------- оформление (тема) ----------
+// Хранит только правки относительно умолчаний. Схема элементов: theme-schema.json, логика: theme.js.
+let theme = { v: 1, glass: {}, el: {} };
+let themeFile = null;
+let themeTimer = null;
+let glassStatus = { state: 'off', text: '' };   // состояние Liquid Glass на карточке (задаёт main.js)
 
 const emptyState = () => ({
   title: '', artist: '', album: '', app: '', playing: false,
@@ -83,7 +91,56 @@ function setConfigDir(dir) {
   try {
     config = { ...DEFAULT_CONFIG, ...sanitize(JSON.parse(fs.readFileSync(configFile, 'utf8'))) };
   } catch (_) { /* нет файла - значения по умолчанию */ }
+  themeFile = path.join(dir, 'theme.json');
+  try {
+    theme = NPTheme.sanitize(JSON.parse(fs.readFileSync(themeFile, 'utf8')));
+  } catch (_) { /* нет файла - оформление по умолчанию */ }
   winps.init(dir);
+}
+
+function flushTheme() {
+  clearTimeout(themeTimer);
+  themeTimer = null;
+  if (!themeFile) return;
+  try { fs.writeFileSync(themeFile, JSON.stringify(theme, null, 2)); } catch (_) { /* не критично */ }
+}
+
+/** Заменяет тему целиком. Запись на диск откладывается: ползунки шлют десятки изменений в секунду. */
+function setTheme(next, from = 'ui') {
+  theme = next;
+  clearTimeout(themeTimer);
+  themeTimer = setTimeout(flushTheme, 400);
+  sse('theme', theme);
+  bus.emit('theme', theme, from);
+  return theme;
+}
+
+/** Правка части темы: { el: { id: { prop: значение | null } }, glass: {...}, reset: [id], resetAll: true } или { preset: id }. */
+function patchTheme(body, from = 'ui') {
+  if (body && typeof body.preset === 'string') {
+    const p = NPTheme.preset(body.preset);
+    if (p) return setTheme(p, from);
+    return theme;
+  }
+  return setTheme(NPTheme.applyPatch(theme, body), from);
+}
+
+function setGlassStatus(st) {
+  glassStatus = { state: String(st.state || 'off'), text: String(st.text || '') };
+  sse('glass', glassStatus);
+}
+
+/** Телефон просит заменить общие элементы оформления на ПК (кнопка «Скопировать на ПК» в приложении). */
+function themeFromPhone(raw) {
+  setTheme(NPTheme.importShared(theme, raw), 'phone');
+  sse('themeCopied', { from: 'phone', at: Date.now() });
+}
+
+/** Отправляет общие элементы оформления на телефон через канал команд. */
+function themeToPhone() {
+  if (!connected) return { ok: false, error: 'Телефон не подключён. Откройте приложение на телефоне и включите доступ к уведомлениям.' };
+  pushCommand({ cmd: 'theme', theme: NPTheme.exportShared(theme) });
+  return { ok: true };
 }
 
 function sanitize(p) {
@@ -530,12 +587,27 @@ const server = http.createServer(async (req, res) => {
       return undefined;
     }
 
+    // тема оформления с телефона («Скопировать на ПК»): значения проверяются и ограничиваются в theme.js
+    if (req.method === 'POST' && p === '/theme-in') {
+      const d = JSON.parse((await readBody(req, 60000)) || '{}');
+      themeFromPhone(d.theme);
+      return sendJson(res, 200, { ok: true });
+    }
+
     // дальше только локально
     if (!isLocal(req)) return sendText(res, 403, 'forbidden');
 
     if (req.method === 'GET' && p === '/') return sendPage(res, 'index.html');
     if (req.method === 'GET' && p === '/settings') return sendPage(res, 'settings.html');
     if (req.method === 'GET' && p === '/player') return sendPage(res, 'player.html');
+    if (req.method === 'GET' && p === '/theme-editor') return sendPage(res, 'theme.html');
+    if (req.method === 'GET' && p === '/theme.js') {
+      // схема элементов вставляется перед кодом: так окна получают обе части одним запросом
+      const code = `window.__NP_SCHEMA__=${fs.readFileSync(path.join(__dirname, 'theme-schema.json'), 'utf8')};\n`
+        + fs.readFileSync(path.join(__dirname, 'theme.js'), 'utf8');
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(code);
+    }
     if (req.method === 'GET' && p === '/audio-out') {
       res.writeHead(200, { 'Content-Type': 'application/octet-stream', 'Cache-Control': 'no-store' });
       res.flushHeaders();
@@ -557,6 +629,8 @@ const server = http.createServer(async (req, res) => {
       sseClients.add(res);
       req.on('close', () => sseClients.delete(res));
       res.write(`event: config\ndata: ${JSON.stringify(config)}\n\n`);
+      res.write(`event: theme\ndata: ${JSON.stringify(theme)}\n\n`);
+      res.write(`event: glass\ndata: ${JSON.stringify(glassStatus)}\n\n`);
       res.write(`event: info\ndata: ${JSON.stringify(infoPayload())}\n\n`);
       res.write(`event: sources\ndata: ${JSON.stringify(sourcesPayload())}\n\n`);
       res.write(`event: audio\ndata: ${JSON.stringify(audioStatus())}\n\n`);
@@ -576,10 +650,18 @@ const server = http.createServer(async (req, res) => {
       return sendJson(res, 200, { ok: true });
     }
 
-    if (req.method === 'POST' && ['/cmd', '/config', '/quit', '/open-settings', '/open', '/audio/set'].includes(p)) {
+    if (req.method === 'POST' && ['/cmd', '/config', '/quit', '/open-settings', '/open-theme', '/open', '/audio/set', '/theme', '/theme/push'].includes(p)) {
       if (req.headers['x-np'] !== '1') return sendText(res, 403, 'forbidden');
-      const body = JSON.parse((await readBody(req, 10000)) || '{}');
-      if (p === '/cmd') {
+      const body = JSON.parse((await readBody(req, p === '/theme' ? 60000 : 10000)) || '{}');
+      if (p === '/theme') {
+        patchTheme(body, 'ui');
+      } else if (p === '/theme/push') {
+        return sendJson(res, 200, themeToPhone());
+      } else if (p === '/open-theme') {
+        const handled = bus.listenerCount('open-theme') > 0;
+        if (handled) bus.emit('open-theme');
+        return sendJson(res, 200, { ok: true, handled });
+      } else if (p === '/cmd') {
         if (!COMMANDS.has(body.cmd)) return sendText(res, 400, 'bad command');
         routeCommand(body);
       } else if (p === '/config') {
@@ -646,6 +728,7 @@ function start() {
   });
 }
 function stop() {
+  flushTheme();
   timers.forEach(clearInterval);
   for (const r of sseClients) r.end();
   for (const r of audioOut) r.end();
@@ -657,6 +740,9 @@ module.exports = {
   PORT, bus, start, stop, setConfigDir, updateConfig,
   setPcSessions, setWindows, setPcStatus,
   getConfig: () => config,
+  getTheme: () => theme,
+  flushTheme,
+  setGlassStatus,
   getState: () => publicState(),
   lanIps,
 };

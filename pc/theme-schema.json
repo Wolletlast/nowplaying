@@ -1,0 +1,1721 @@
+{
+ "version": 1,
+ "glassDefaults": {
+  "refract": 45,
+  "specular": 60,
+  "saturate": 160,
+  "fps": 6
+ },
+ "glassProps": {
+  "refract": {
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Преломление на краях"
+  },
+  "specular": {
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Блик и свет по краю"
+  },
+  "saturate": {
+   "min": 100,
+   "max": 250,
+   "unit": "%",
+   "label": "Насыщенность стекла"
+  },
+  "fps": {
+   "min": 2,
+   "max": 15,
+   "unit": " кадр/с",
+   "label": "Обновление стекла (только ПК)"
+  }
+ },
+ "props": {
+  "color": {
+   "type": "color",
+   "label": "Цвет"
+  },
+  "color2": {
+   "type": "color",
+   "label": "Второй цвет",
+   "empty": true
+  },
+  "fg": {
+   "type": "color",
+   "label": "Цвет значка"
+  },
+  "fgA": {
+   "type": "num",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Непрозрачность значка"
+  },
+  "opacity": {
+   "type": "num",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Непрозрачность"
+  },
+  "stroke": {
+   "type": "color",
+   "label": "Цвет обводки"
+  },
+  "strokeW": {
+   "type": "num",
+   "min": 0,
+   "max": 12,
+   "unit": "px",
+   "label": "Толщина обводки"
+  },
+  "strokeA": {
+   "type": "num",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Непрозрачность обводки"
+  },
+  "frost": {
+   "type": "num",
+   "min": 0,
+   "max": 100,
+   "unit": "%",
+   "label": "Матовость"
+  },
+  "size": {
+   "type": "num",
+   "min": 40,
+   "max": 250,
+   "unit": "%",
+   "label": "Размер"
+  },
+  "radius": {
+   "type": "num",
+   "min": 0,
+   "max": 80,
+   "unit": "px",
+   "label": "Скругление"
+  },
+  "sat": {
+   "type": "num",
+   "min": 0,
+   "max": 300,
+   "unit": "%",
+   "label": "Насыщенность"
+  },
+  "bright": {
+   "type": "num",
+   "min": 0,
+   "max": 200,
+   "unit": "%",
+   "label": "Яркость"
+  },
+  "glass": {
+   "type": "bool",
+   "label": "Liquid Glass"
+  }
+ },
+ "groups": [
+  {
+   "id": "bg",
+   "label": "Фон"
+  },
+  {
+   "id": "vinyl",
+   "label": "Пластинка"
+  },
+  {
+   "id": "text",
+   "label": "Текст"
+  },
+  {
+   "id": "seek",
+   "label": "Ползунок трека"
+  },
+  {
+   "id": "buttons",
+   "label": "Кнопки плеера"
+  },
+  {
+   "id": "ctl",
+   "label": "Другие кнопки и панели"
+  },
+  {
+   "id": "vol",
+   "label": "Громкость звука телефона"
+  },
+  {
+   "id": "settings",
+   "label": "Настройки"
+  }
+ ],
+ "shared": [
+  "vinyl",
+  "sheen",
+  "spindle",
+  "appLabel",
+  "title",
+  "artist",
+  "times",
+  "seekTrack",
+  "seekFill",
+  "seekThumb",
+  "btnPrev",
+  "btnPlay",
+  "btnNext",
+  "btnLike",
+  "likeOn"
+ ],
+ "presets": [
+  {
+   "id": "default",
+   "label": "Стандартный",
+   "reset": true,
+   "glass": {},
+   "el": {}
+  },
+  {
+   "id": "glass",
+   "label": "Liquid Glass",
+   "glass": {
+    "refract": 55,
+    "specular": 70,
+    "saturate": 170
+   },
+   "el": {
+    "card": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 9,
+     "frost": 35,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 40
+    },
+    "cardBg": {
+     "opacity": 0
+    },
+    "shade": {
+     "opacity": 6
+    },
+    "vinyl": {
+     "strokeA": 35
+    },
+    "btnPrev": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 14,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "btnNext": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 14,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "btnLike": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 14,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "btnPlay": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 24,
+     "frost": 30,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "gear": {
+     "glass": true,
+     "opacity": 10,
+     "frost": 25
+    },
+    "themeBtn": {
+     "glass": true,
+     "opacity": 10,
+     "frost": 25
+    },
+    "volBtn": {
+     "glass": true,
+     "opacity": 10,
+     "frost": 25
+    },
+    "seekTrack": {
+     "opacity": 34,
+     "strokeW": 1,
+     "strokeA": 25
+    },
+    "seekThumb": {
+     "strokeW": 2,
+     "strokeA": 55,
+     "stroke": "#ffffff"
+    },
+    "win": {
+     "color": "#0b1226",
+     "color2": "#3b2a7e"
+    },
+    "panel": {
+     "glass": true,
+     "opacity": 8,
+     "frost": 35,
+     "strokeA": 32
+    },
+    "uiBtn": {
+     "glass": true,
+     "opacity": 12,
+     "frost": 25,
+     "strokeW": 1,
+     "strokeA": 38
+    },
+    "pageBg": {
+     "glass": true
+    },
+    "pageCover": {
+     "opacity": 75,
+     "frost": 70
+    },
+    "chip": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 12,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "pillBtn": {
+     "glass": true,
+     "color": "#ffffff",
+     "opacity": 14,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "pillAccent": {
+     "glass": true,
+     "color": "#ff5c8a",
+     "opacity": 30,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "btnSetup": {
+     "glass": true,
+     "color": "#7b93ff",
+     "opacity": 30,
+     "frost": 28,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 42
+    },
+    "settingsBg": {
+     "color": "#0b1226",
+     "color2": "#3b2a7e"
+    },
+    "setCard": {
+     "glass": true,
+     "opacity": 8,
+     "frost": 35,
+     "strokeA": 32
+    },
+    "input": {
+     "glass": true,
+     "opacity": 18,
+     "frost": 30,
+     "strokeA": 30
+    }
+   }
+  },
+  {
+   "id": "matte",
+   "label": "Матовый тёмный",
+   "glass": {},
+   "el": {
+    "card": {
+     "opacity": 94,
+     "frost": 60,
+     "stroke": "#ffffff",
+     "strokeW": 1,
+     "strokeA": 12,
+     "color": "#101218"
+    },
+    "cardBg": {
+     "opacity": 55,
+     "frost": 60
+    },
+    "btnPrev": {
+     "opacity": 20,
+     "frost": 70,
+     "strokeW": 1,
+     "strokeA": 14
+    },
+    "btnNext": {
+     "opacity": 20,
+     "frost": 70,
+     "strokeW": 1,
+     "strokeA": 14
+    },
+    "btnLike": {
+     "opacity": 20,
+     "frost": 70,
+     "strokeW": 1,
+     "strokeA": 14
+    },
+    "btnPlay": {
+     "opacity": 30,
+     "frost": 70,
+     "strokeW": 1,
+     "strokeA": 18
+    },
+    "panel": {
+     "opacity": 10,
+     "frost": 60,
+     "strokeA": 12
+    },
+    "uiBtn": {
+     "opacity": 18,
+     "frost": 60
+    },
+    "chip": {
+     "opacity": 20,
+     "frost": 60
+    },
+    "pillBtn": {
+     "opacity": 22,
+     "frost": 60
+    },
+    "setCard": {
+     "opacity": 10,
+     "frost": 60,
+     "strokeA": 12
+    }
+   }
+  }
+ ],
+ "elements": [
+  {
+   "id": "card",
+   "label": "Карточка (основа)",
+   "group": "bg",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "glass"
+   ],
+   "def": {
+    "color": "#14161c",
+    "opacity": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 22,
+    "frost": 0,
+    "radius": 30,
+    "glass": false
+   },
+   "labels": {
+    "color": "Цвет основы",
+    "frost": "Матовость (зерно) / размытие стекла",
+    "glass": "Liquid Glass (размытый рабочий стол)"
+   },
+   "ranges": {
+    "radius": [
+     0,
+     60
+    ]
+   }
+  },
+  {
+   "id": "cardBg",
+   "label": "Обложка на фоне",
+   "group": "bg",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "opacity",
+    "frost",
+    "sat",
+    "bright"
+   ],
+   "def": {
+    "opacity": 100,
+    "frost": 38,
+    "sat": 130,
+    "bright": 62
+   },
+   "labels": {
+    "frost": "Размытие обложки"
+   }
+  },
+  {
+   "id": "shade",
+   "label": "Затемнение",
+   "group": "bg",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity"
+   ],
+   "def": {
+    "color": "#000000",
+    "opacity": 40
+   }
+  },
+  {
+   "id": "pageBg",
+   "label": "Фон плеера",
+   "group": "bg",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "color2",
+    "glass"
+   ],
+   "def": {
+    "color": "#0e0f13",
+    "color2": "",
+    "glass": false
+   },
+   "labels": {
+    "color": "Цвет внизу",
+    "color2": "Цвет вверху (пусто: по обложке)",
+    "glass": "Живые блики на фоне"
+   }
+  },
+  {
+   "id": "pageCover",
+   "label": "Обложка на фоне",
+   "group": "bg",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "opacity",
+    "frost",
+    "sat",
+    "bright",
+    "size"
+   ],
+   "def": {
+    "opacity": 0,
+    "frost": 60,
+    "sat": 130,
+    "bright": 70,
+    "size": 100
+   },
+   "labels": {
+    "frost": "Размытие обложки",
+    "size": "Увеличение"
+   },
+   "ranges": {
+    "size": [
+     100,
+     250
+    ]
+   }
+  },
+  {
+   "id": "vinyl",
+   "label": "Пластинка",
+   "group": "vinyl",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "opacity",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "size"
+   ],
+   "def": {
+    "opacity": 100,
+    "stroke": "#ffffff",
+    "strokeW": 1,
+    "strokeA": 12,
+    "size": 100
+   },
+   "defPhone": {
+    "strokeA": 20
+   },
+   "ranges": {
+    "size": [
+     50,
+     120
+    ]
+   }
+  },
+  {
+   "id": "sheen",
+   "label": "Блик на пластинке",
+   "group": "vinyl",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 22
+   }
+  },
+  {
+   "id": "spindle",
+   "label": "Шпиндель (центр)",
+   "group": "vinyl",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "fg",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "size"
+   ],
+   "def": {
+    "color": "#15161a",
+    "fg": "#d9d9de",
+    "stroke": "#ffffff",
+    "strokeW": 1,
+    "strokeA": 20,
+    "size": 100
+   },
+   "defPhone": {
+    "strokeA": 25
+   },
+   "labels": {
+    "color": "Цвет центра",
+    "fg": "Цвет точки"
+   },
+   "ranges": {
+    "size": [
+     40,
+     250
+    ]
+   }
+  },
+  {
+   "id": "appLabel",
+   "label": "Подпись источника",
+   "group": "text",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 72,
+    "size": 100
+   },
+   "defPhone": {
+    "opacity": 50
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "title",
+   "label": "Название трека",
+   "group": "text",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100,
+    "size": 100
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "artist",
+   "label": "Исполнитель",
+   "group": "text",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 78,
+    "size": 100
+   },
+   "defPhone": {
+    "opacity": 80
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "times",
+   "label": "Время",
+   "group": "text",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 70,
+    "size": 100
+   },
+   "ranges": {
+    "size": [
+     60,
+     180
+    ]
+   }
+  },
+  {
+   "id": "seekTrack",
+   "label": "Дорожка ползунка",
+   "group": "seek",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size",
+    "stroke",
+    "strokeW",
+    "strokeA"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 28,
+    "size": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30
+   },
+   "defPhone": {
+    "opacity": 30
+   },
+   "ranges": {
+    "size": [
+     40,
+     400
+    ]
+   }
+  },
+  {
+   "id": "seekFill",
+   "label": "Заполненная часть",
+   "group": "seek",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100
+   }
+  },
+  {
+   "id": "seekThumb",
+   "label": "Бегунок",
+   "group": "seek",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size",
+    "stroke",
+    "strokeW",
+    "strokeA"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100,
+    "size": 100,
+    "stroke": "#506eff",
+    "strokeW": 3,
+    "strokeA": 55
+   },
+   "defPhone": {
+    "strokeW": 0
+   },
+   "labels": {
+    "stroke": "Цвет обводки (ореола)"
+   },
+   "ranges": {
+    "size": [
+     40,
+     300
+    ]
+   }
+  },
+  {
+   "id": "btnPrev",
+   "label": "Кнопка «Предыдущий»",
+   "group": "buttons",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 16,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "defPhone": {
+    "opacity": 18
+   },
+   "ranges": {
+    "size": [
+     60,
+     130
+    ]
+   }
+  },
+  {
+   "id": "btnPlay",
+   "label": "Кнопка «Play / Пауза»",
+   "group": "buttons",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 24,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "defPhone": {
+    "opacity": 100,
+    "fg": "#14161c"
+   },
+   "ranges": {
+    "size": [
+     60,
+     130
+    ]
+   },
+   "labels": {
+    "color": "Цвет кнопки",
+    "fg": "Цвет значка"
+   }
+  },
+  {
+   "id": "btnNext",
+   "label": "Кнопка «Следующий»",
+   "group": "buttons",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 16,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "defPhone": {
+    "opacity": 18
+   },
+   "ranges": {
+    "size": [
+     60,
+     130
+    ]
+   }
+  },
+  {
+   "id": "btnLike",
+   "label": "Кнопка «Лайк»",
+   "group": "buttons",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 16,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "defPhone": {
+    "opacity": 0
+   },
+   "ranges": {
+    "size": [
+     60,
+     130
+    ]
+   }
+  },
+  {
+   "id": "likeOn",
+   "label": "Лайк включён (сердечко)",
+   "group": "buttons",
+   "dev": [
+    "pc",
+    "phone"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#ff4d6d"
+   }
+  },
+  {
+   "id": "gear",
+   "label": "Шестерёнка (настройки)",
+   "group": "ctl",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 0,
+    "fg": "#ffffff",
+    "fgA": 72,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "themeBtn",
+   "label": "Кнопка «Оформление»",
+   "group": "ctl",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 0,
+    "fg": "#ffffff",
+    "fgA": 72,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "volBtn",
+   "label": "Кнопка динамика",
+   "group": "vol",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 0,
+    "fg": "#ffffff",
+    "fgA": 80,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "volTrack",
+   "label": "Дорожка громкости",
+   "group": "vol",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size",
+    "stroke",
+    "strokeW",
+    "strokeA"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 28,
+    "size": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30
+   },
+   "ranges": {
+    "size": [
+     40,
+     400
+    ]
+   }
+  },
+  {
+   "id": "volFill",
+   "label": "Заполненная часть громкости",
+   "group": "vol",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100
+   }
+  },
+  {
+   "id": "volThumb",
+   "label": "Бегунок громкости",
+   "group": "vol",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size",
+    "stroke",
+    "strokeW",
+    "strokeA"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100,
+    "size": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30
+   },
+   "ranges": {
+    "size": [
+     40,
+     300
+    ]
+   }
+  },
+  {
+   "id": "win",
+   "label": "Фон окна",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "color2"
+   ],
+   "def": {
+    "color": "#0d0b1c",
+    "color2": "#1d1842"
+   },
+   "labels": {
+    "color": "Цвет внизу",
+    "color2": "Цвет вверху"
+   }
+  },
+  {
+   "id": "panel",
+   "label": "Секции окна",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 7,
+    "stroke": "#ffffff",
+    "strokeW": 1,
+    "strokeA": 8,
+    "frost": 0,
+    "radius": 20,
+    "glass": false
+   }
+  },
+  {
+   "id": "uiBtn",
+   "label": "Кнопки и переключатели",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 14,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "glass": false
+   }
+  },
+  {
+   "id": "uiText",
+   "label": "Основной текст",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#ffffff"
+   }
+  },
+  {
+   "id": "uiMuted",
+   "label": "Приглушённый текст",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#a9a6c8"
+   }
+  },
+  {
+   "id": "uiAccent",
+   "label": "Акцентный цвет",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#d2466e"
+   }
+  },
+  {
+   "id": "uiSlider",
+   "label": "Ползунки",
+   "group": "settings",
+   "dev": [
+    "pc"
+   ],
+   "props": [
+    "color",
+    "color2",
+    "opacity",
+    "fg",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "color2": "#ffffff",
+    "opacity": 28,
+    "fg": "#ffffff",
+    "stroke": "#506eff",
+    "strokeW": 3,
+    "strokeA": 55,
+    "size": 100
+   },
+   "labels": {
+    "color": "Цвет заполнения",
+    "color2": "Цвет дорожки",
+    "opacity": "Непрозрачность дорожки",
+    "fg": "Цвет бегунка"
+   },
+   "ranges": {
+    "size": [
+     60,
+     200
+    ]
+   }
+  },
+  {
+   "id": "chip",
+   "label": "Индикатор связи",
+   "group": "ctl",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 15,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "radius": 20,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     70,
+     140
+    ]
+   }
+  },
+  {
+   "id": "pillBtn",
+   "label": "Кнопки-таблетки",
+   "group": "ctl",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 18,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "radius": 22,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     70,
+     140
+    ]
+   }
+  },
+  {
+   "id": "pillAccent",
+   "label": "Акцентные кнопки (настройки)",
+   "group": "ctl",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#c23a62",
+    "opacity": 100,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "radius": 22,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     70,
+     140
+    ]
+   }
+  },
+  {
+   "id": "btnSetup",
+   "label": "Кнопка «Включить доступ»",
+   "group": "ctl",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "fgA",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "size",
+    "glass"
+   ],
+   "def": {
+    "color": "#4f6bff",
+    "opacity": 100,
+    "fg": "#ffffff",
+    "fgA": 100,
+    "stroke": "#ffffff",
+    "strokeW": 0,
+    "strokeA": 30,
+    "frost": 0,
+    "radius": 22,
+    "size": 100,
+    "glass": false
+   },
+   "ranges": {
+    "size": [
+     70,
+     140
+    ]
+   }
+  },
+  {
+   "id": "settingsBg",
+   "label": "Фон экрана настроек",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "color2"
+   ],
+   "def": {
+    "color": "#0d0b1c",
+    "color2": "#1d1842"
+   },
+   "labels": {
+    "color": "Цвет внизу",
+    "color2": "Цвет вверху"
+   }
+  },
+  {
+   "id": "setCard",
+   "label": "Карточки настроек",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "glass"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 7,
+    "stroke": "#ffffff",
+    "strokeW": 1,
+    "strokeA": 8,
+    "frost": 0,
+    "radius": 20,
+    "glass": false
+   }
+  },
+  {
+   "id": "cardTitle",
+   "label": "Заголовки карточек",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#ffffff",
+    "opacity": 100,
+    "size": 100
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "cardText",
+   "label": "Описания карточек",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#a9a6c8",
+    "opacity": 100,
+    "size": 100
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "cardNote",
+   "label": "Мелкие подсказки",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "size"
+   ],
+   "def": {
+    "color": "#8f8cae",
+    "opacity": 100,
+    "size": 100
+   },
+   "ranges": {
+    "size": [
+     60,
+     160
+    ]
+   }
+  },
+  {
+   "id": "input",
+   "label": "Поле ввода IP",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color",
+    "opacity",
+    "fg",
+    "stroke",
+    "strokeW",
+    "strokeA",
+    "frost",
+    "radius",
+    "glass"
+   ],
+   "def": {
+    "color": "#000000",
+    "opacity": 28,
+    "fg": "#ffffff",
+    "stroke": "#ffffff",
+    "strokeW": 1,
+    "strokeA": 14,
+    "frost": 0,
+    "radius": 14,
+    "glass": false
+   },
+   "labels": {
+    "fg": "Цвет текста"
+   }
+  },
+  {
+   "id": "stOk",
+   "label": "Статус: всё хорошо",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#3ddc84"
+   }
+  },
+  {
+   "id": "stWarn",
+   "label": "Статус: ожидание",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#ffb020"
+   }
+  },
+  {
+   "id": "stErr",
+   "label": "Статус: ошибка",
+   "group": "settings",
+   "dev": [
+    "phone"
+   ],
+   "props": [
+    "color"
+   ],
+   "def": {
+    "color": "#ff5a5f"
+   }
+  }
+ ]
+}
